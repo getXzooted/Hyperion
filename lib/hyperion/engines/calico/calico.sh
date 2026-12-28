@@ -11,6 +11,7 @@ engine_calico() {
   tpl_dir="${HYPERION_ROOT}/config/templates/calico"
   mkdir -p "${run_dir}"
 
+  export KUBECONFIG="${kubeconfig}"
   local pod_cidr
   pod_cidr=$(_hyperion_cfg '.cluster.pod_cidr')
   curl -sfL "https://raw.githubusercontent.com/projectcalico/calico/${calico_ver}/manifests/calico.yaml" \
