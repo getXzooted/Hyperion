@@ -1,3 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
 sudo /opt/hyperion/bin/hyperion k3s
 sudo /opt/hyperion/bin/hyperion calico
 sudo /opt/hyperion/bin/hyperion metallb
