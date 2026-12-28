@@ -11,10 +11,14 @@ engine_calico() {
   tpl_dir="${HYPERION_ROOT}/config/templates/calico"
   mkdir -p "${run_dir}"
 
-  export KUBECONFIG="${kubeconfig}"
-  kubectl apply -f "https://raw.githubusercontent.com/projectcalico/calico/${calico_ver}/manifests/calico.yaml"
-  kubectl -n kube-system rollout status daemonset/calico-node --timeout=180s
+  local pod_cidr
+  pod_cidr=$(_hyperion_cfg '.cluster.pod_cidr')
+  curl -sfL "https://raw.githubusercontent.com/projectcalico/calico/${calico_ver}/manifests/calico.yaml" \
+    | sed "s|192.168.0.0/16|${pod_cidr}|g" \
+    | _hyperion_atomic_write "${run_dir}/calico.yaml"
 
+  kubectl apply -f "${run_dir}/calico.yaml"
+  kubectl -n kube-system rollout status daemonset/calico-node --timeout=300s
   CONTROL_PLANE_IP="${control_ip}" \
     _hyperion_render_tpl "${tpl_dir}/01-allow-coredns-api.yml" "${run_dir}/01-allow-coredns-api.yml"
   cp "${tpl_dir}/00-default-deny.yml" "${run_dir}/00-default-deny.yml"
