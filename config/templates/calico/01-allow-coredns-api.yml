@@ -1,4 +1,4 @@
-apiVersion: projectcalico.org/v3
+apiVersion: crd.projectcalico.org/v1
 kind: GlobalNetworkPolicy
 metadata:
   name: hyperion-allow-coredns-and-api
@@ -63,5 +63,21 @@ spec:
       destination:
         nets:
           - ${CONTROL_PLANE_IP}/32
+        ports:
+          - 53
+    - action: Allow
+      protocol: UDP
+      destination:
+        nets:
+          - ${POD_CIDR}
+          - ${SERVICE_CIDR}
+        ports:
+          - 53
+    - action: Allow
+      protocol: TCP
+      destination:
+        nets:
+          - ${POD_CIDR}
+          - ${SERVICE_CIDR}
         ports:
           - 53

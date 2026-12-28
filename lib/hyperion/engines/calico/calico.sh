@@ -21,6 +21,8 @@ engine_calico() {
   kubectl apply -f "${run_dir}/calico.yaml"
   kubectl -n kube-system rollout status daemonset/calico-node --timeout=300s
   CONTROL_PLANE_IP="${control_ip}" \
+  POD_CIDR="${pod_cidr}" \
+  SERVICE_CIDR="${service_cidr}" \
     _hyperion_render_tpl "${tpl_dir}/01-allow-coredns-api.yml" "${run_dir}/01-allow-coredns-api.yml"
   cp "${tpl_dir}/00-default-deny.yml" "${run_dir}/00-default-deny.yml"
 
