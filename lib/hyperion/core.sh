@@ -78,3 +78,13 @@ _hyperion_render_tpl() {
   local output_file="${2}"
   envsubst < "${template_file}" | _hyperion_atomic_write "${output_file}"
 }
+
+_hyperion_node_ip() {
+  local configured_ip
+  configured_ip=$(_hyperion_cfg '.nodes.control_plane.ip')
+  if [[ -z "${configured_ip}" || "${configured_ip}" == "auto" ]]; then
+    ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") {print $(i+1); exit}}'
+  else
+    echo "${configured_ip}"
+  fi
+}
