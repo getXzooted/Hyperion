@@ -1,0 +1,59 @@
+cluster:
+  name: hyperion
+  domain: hyperion.local
+  network_cidr: 10.0.0.0/24
+  pod_cidr: 10.42.0.0/16
+  service_cidr: 10.43.0.0/16
+  kubeconfig: /etc/rancher/k3s/k3s.yaml
+
+nodes:
+  control_plane:
+    hostname: Hyperion-Prime
+    ip: 10.0.0.10
+  agents: []
+
+versions:
+  calico: v3.29.1
+  metallb: v0.14.9
+  ingress_nginx: v1.12.0
+  cert_manager: v1.16.2
+
+metallb:
+  pool_name: hyperion-lan-pool
+  address_range: 10.0.0.200-10.0.0.220
+  advertisement_name: hyperion-l2
+
+ingress:
+  namespace: ingress-nginx
+  class_name: nginx
+
+cert_manager:
+  namespace: cert-manager
+  issuer_name: hyperion-selfsigned
+  acme_email: admin@hyperion.local
+
+flux:
+  repo_owner: getXzooted
+  repo_name: Hyperion
+  branch: main
+  cluster_path: clusters/hyperion-prime
+  token_file: /etc/hyperion/secrets/github_token
+
+paths:
+  state_file: /var/lib/hyperion/state.json
+  events_file: /var/lib/hyperion/events.jsonl
+  log_file: /var/log/hyperion/hyperion.log
+  motd_dest: /etc/update-motd.d/99-hyperion
+  systemd_dest: /etc/systemd/system/hyperion-watch.service
+  run_dir: /var/lib/hyperion/rendered
+
+aegis_export:
+  output_dir: /var/lib/hyperion/exports/aegis
+  snapshot_file: /var/lib/hyperion/exports/aegis/hyperion_snapshot.json
+  checksum_file: /var/lib/hyperion/exports/aegis/hyperion_snapshot.sha256
+  max_events: 20
+  ssh_push:
+    enabled: true
+    host: 10.0.0.50
+    user: aegis-drop
+    key_file: /etc/hyperion/secrets/aegis_export_ed25519

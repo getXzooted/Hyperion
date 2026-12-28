@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+STATE_FILE="${HYPERION_STATE_FILE:-/var/lib/hyperion/state.json}"
+
+echo "=================================================="
+echo "  PROJECT HYPERION :: ZERO-TRUST K3S APPLIANCE"
+echo "=================================================="
+if [[ -f "${STATE_FILE}" ]] && command -v jq >/dev/null 2>&1; then
+  cluster_name=$(jq -r '.cluster // "unknown"' "${STATE_FILE}")
+  node_name=$(jq -r '.node // "unknown"' "${STATE_FILE}")
+  last_phase=$(jq -r '.last_phase // "none"' "${STATE_FILE}")
+  phase_status=$(jq -r '.status // "unknown"' "${STATE_FILE}")
+  updated_at=$(jq -r '.updated_at // "never"' "${STATE_FILE}")
+  printf "  Cluster : %s | Node: %s\n" "${cluster_name}" "${node_name}"
+  printf "  Phase   : %s (%s)\n" "${last_phase}" "${phase_status}"
+  printf "  Updated : %s\n" "${updated_at}"
+else
+  echo "  State   : not initialized"
+fi
+echo "=================================================="

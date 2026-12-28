@@ -1,0 +1,10 @@
+apiVersion: projectcalico.org/v3
+kind: GlobalNetworkPolicy
+metadata:
+  name: hyperion-default-deny
+spec:
+  order: 1000
+  selector: all()
+  types:
+    - Ingress
+    - Egress

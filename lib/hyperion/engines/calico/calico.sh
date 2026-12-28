@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+engine_calico() {
+  _hyperion_require_root
+  local kubeconfig calico_ver control_ip run_dir tpl_dir
+  kubeconfig=$(_hyperion_cfg '.cluster.kubeconfig')
+  calico_ver=$(_hyperion_cfg '.versions.calico')
+  control_ip=$(_hyperion_cfg '.nodes.control_plane.ip')
+  run_dir=$(_hyperion_cfg '.paths.run_dir')
+  tpl_dir="${HYPERION_ROOT}/config/templates/calico"
+  mkdir -p "${run_dir}"
+
+  export KUBECONFIG="${kubeconfig}"
+  kubectl apply -f "https://raw.githubusercontent.com/projectcalico/calico/${calico_ver}/manifests/calico.yaml"
+  kubectl -n kube-system rollout status daemonset/calico-node --timeout=180s
+
+  CONTROL_PLANE_IP="${control_ip}" \
+    _hyperion_render_tpl "${tpl_dir}/01-allow-coredns-api.yml" "${run_dir}/01-allow-coredns-api.yml"
+  cp "${tpl_dir}/00-default-deny.yml" "${run_dir}/00-default-deny.yml"
+
+  kubectl apply -f "${run_dir}/01-allow-coredns-api.yml"
+  kubectl apply -f "${run_dir}/00-default-deny.yml"
+
+  _hyperion_state_set "calico" "ok"
+  _hyperion_log "INFO" "Calico ${calico_ver} and zero-trust policies applied."
+}
