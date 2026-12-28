@@ -6,7 +6,7 @@ engine_calico() {
   local kubeconfig calico_ver control_ip run_dir tpl_dir
   kubeconfig=$(_hyperion_cfg '.cluster.kubeconfig')
   calico_ver=$(_hyperion_cfg '.versions.calico')
-  control_ip=$(_hyperion_cfg '.nodes.control_plane.ip')
+  control_ip=$(_hyperion_node_ip)
   run_dir=$(_hyperion_cfg '.paths.run_dir')
   tpl_dir="${HYPERION_ROOT}/config/templates/calico"
   mkdir -p "${run_dir}"

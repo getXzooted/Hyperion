@@ -7,8 +7,7 @@ engine_k3s() {
 
   pod_cidr=$(_hyperion_cfg '.cluster.pod_cidr')
   service_cidr=$(_hyperion_cfg '.cluster.service_cidr')
-  node_ip=$(_hyperion_cfg '.nodes.control_plane.ip')
-
+  node_ip=$(_hyperion_node_ip)
   if command -v k3s >/dev/null 2>&1 && systemctl is-active --quiet k3s; then
     _hyperion_log "INFO" "K3s is already running; skipping install."
     _hyperion_state_set "k3s" "ok"
