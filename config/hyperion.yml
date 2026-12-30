@@ -54,6 +54,7 @@ aegis_export:
   max_events: 20
   ssh_push:
     enabled: true
-    host: 10.0.0.50
+    host: REPLACE_WITH_RECEIVER_IP
     user: aegis-drop
     key_file: /etc/hyperion/secrets/aegis_export_ed25519
+    forced_command: /usr/local/bin/aegis-ingest-hyperion
