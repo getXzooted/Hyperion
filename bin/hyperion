@@ -50,11 +50,11 @@ case "${COMMAND}" in
     ;;
   ssh-key)
     source "${HYPERION_ROOT}/lib/hyperion/engines/aegis_export/setup_drop_key.sh"
-    engine_aegis_setup_key "${@:2}"
+    engine_aegis_setup_key "$@"
   ;;
   ssh-register)
     source "${HYPERION_ROOT}/lib/hyperion/engines/aegis_export/register_drop_key.sh"
-    engine_aegis_register_key "${@:2}"
+    engine_aegis_register_key "$@"
   ;;
   *)
     echo "Usage: hyperion {install|bootstrap|k3s|calico|metallb|ingress|cert_manager|flux|check <cluster_health|netpol_verify>|all|status}"
