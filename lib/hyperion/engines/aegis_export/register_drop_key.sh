@@ -35,6 +35,16 @@ engine_aegis_register_key() {
 
   _hyperion_log "INFO" "Registering forced-command key for ${drop_user}@${target_host} via ${admin_user}..."
 
+  # Ensure receiver host key is pinned in root's known_hosts so BatchMode + StrictHostKeyChecking=yes succeeds
+  mkdir -p /root/.ssh
+  chmod 0700 /root/.ssh
+  touch /root/.ssh/known_hosts
+  chmod 0600 /root/.ssh/known_hosts
+  if ! ssh-keygen -F "${target_host}" -f /root/.ssh/known_hosts >/dev/null 2>&1; then
+    _hyperion_log "INFO" "Pinning SSH host key for ${target_host} in /root/.ssh/known_hosts..."
+    ssh-keyscan -H "${target_host}" 2>/dev/null >> /root/.ssh/known_hosts
+  fi
+
   ssh "${admin_user}@${target_host}" "
     set -euo pipefail
     sudo mkdir -p /home/${drop_user}/.ssh
