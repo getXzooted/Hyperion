@@ -49,10 +49,12 @@ case "${COMMAND}" in
     [[ -f "${state_file}" ]] && jq . "${state_file}" || _hyperion_log "WARN" "No state file yet."
     ;;
   ssh-key)
-  engine_aegis_setup_key "${@:2}"
+    source "${HYPERION_ROOT}/lib/hyperion/engines/aegis_export/setup_drop_key.sh"
+    engine_aegis_setup_key "${@:2}"
   ;;
   ssh-register)
-  engine_aegis_register_key "${@:2}"
+    source "${HYPERION_ROOT}/lib/hyperion/engines/aegis_export/register_drop_key.sh"
+    engine_aegis_register_key "${@:2}"
   ;;
   *)
     echo "Usage: hyperion {install|bootstrap|k3s|calico|metallb|ingress|cert_manager|flux|check <cluster_health|netpol_verify>|all|status}"
