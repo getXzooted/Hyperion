@@ -11,6 +11,8 @@ hyperion_install() {
   systemd_dest=$(_hyperion_cfg '.paths.systemd_dest')
 
   install -m 0755 "${motd_src}" "${motd_dest}"
+  chmod 0755 "${HYPERION_ROOT}/bin/hyperion"
+  ln -sf "${HYPERION_ROOT}/bin/hyperion" /usr/local/bin/hyperion
   HYPERION_BIN="${HYPERION_ROOT}/bin/hyperion" \
   HYPERION_ROOT="${HYPERION_ROOT}" \
     _hyperion_render_tpl "${systemd_src}" "${systemd_dest}"
@@ -26,6 +28,9 @@ hyperion_install() {
   suricata_dest="/etc/systemd/system/hyperion-suricata-push.service"
 
   if [[ "${push_enabled}" == "true" && -f "${suricata_tpl}" && "${push_host}" != REPLACE_* && -n "${push_host}" ]]; then
+    mkdir -p /var/lib/hyperion/exports/aegis
+    touch /var/lib/hyperion/exports/aegis/suricata_alerts.jsonl
+
     KEY_FILE="${push_key}" \
     PUSH_USER="${push_user}" \
     PUSH_HOST="${push_host}" \
