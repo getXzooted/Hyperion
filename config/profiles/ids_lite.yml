@@ -1,0 +1,6 @@
+name: ids_lite
+description: Bare-metal IDS sensor node shipping alerts one-way to aegis-drop
+tools:
+  - suricata
+  - vector
+  - aegis_export

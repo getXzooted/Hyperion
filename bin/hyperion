@@ -15,7 +15,7 @@ case "${COMMAND}" in
     source "${HYPERION_ROOT}/lib/hyperion/install.sh"
     hyperion_install "$@"
     ;;
-  bootstrap|k3s|calico|metallb|ingress|cert_manager|cert-manager|flux|aegis_export)
+  bootstrap|k3s|calico|metallb|ingress|cert_manager|cert-manager|flux|aegis_export|provision)
     engine_name="${COMMAND//-/_}"
     engine_script="${HYPERION_ROOT}/lib/hyperion/engines/${engine_name}/${engine_name}.sh"
     if [[ ! -f "${engine_script}" ]]; then
@@ -55,6 +55,10 @@ case "${COMMAND}" in
   ssh-register)
     source "${HYPERION_ROOT}/lib/hyperion/engines/aegis_export/register_drop_key.sh"
     engine_aegis_register_key "$@"
+  ;;
+  provision)
+    source "${HYPERION_ROOT}/lib/hyperion/engines/provision/provision.sh"
+    engine_provision "$@"
   ;;
   *)
     echo "Usage: hyperion {install|bootstrap|k3s|calico|metallb|ingress|cert_manager|flux|check <cluster_health|netpol_verify>|all|status}"
