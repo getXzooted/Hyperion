@@ -35,15 +35,14 @@ engine_aegis_register_key() {
 
   _hyperion_log "INFO" "Registering forced-command key for ${drop_user}@${target_host} via ${admin_user}..."
 
-  # Ensure receiver host key is pinned in root's known_hosts so BatchMode + StrictHostKeyChecking=yes succeeds
+  # Ensure receiver host key is freshly pinned in root's known_hosts so BatchMode + StrictHostKeyChecking=yes succeeds
   mkdir -p /root/.ssh
   chmod 0700 /root/.ssh
   touch /root/.ssh/known_hosts
   chmod 0600 /root/.ssh/known_hosts
-  if ! ssh-keygen -F "${target_host}" -f /root/.ssh/known_hosts >/dev/null 2>&1; then
-    _hyperion_log "INFO" "Pinning SSH host key for ${target_host} in /root/.ssh/known_hosts..."
-    ssh-keyscan -H "${target_host}" 2>/dev/null >> /root/.ssh/known_hosts
-  fi
+  ssh-keygen -R "${target_host}" -f /root/.ssh/known_hosts >/dev/null 2>&1 || true
+  _hyperion_log "INFO" "Pinning SSH host key for ${target_host} in /root/.ssh/known_hosts..."
+  ssh-keyscan -H "${target_host}" 2>/dev/null >> /root/.ssh/known_hosts
 
   ssh "${admin_user}@${target_host}" "
     set -euo pipefail
@@ -57,4 +56,16 @@ engine_aegis_register_key() {
     sudo chmod 0600 /home/${drop_user}/.ssh/authorized_keys
     echo '[OK] Key installed in /home/${drop_user}/.ssh/authorized_keys'
   "
+  local final_mode sender_ip
+  read -r -p "Keep Aegis admin over SSH, or lock to local console only? [locally/ssh] (default: locally): " final_mode
+  final_mode="${final_mode:-locally}"
+
+  if [[ "${final_mode}" == "locally" || "${final_mode}" == "ssh" ]]; then
+    sender_ip="$(_hyperion_node_ip)"
+    ssh "${admin_user}@${target_host}" \
+      "sudo yq e -i '.network.administer = \"${final_mode}\"' /opt/aegis/config/aegis.yml && sudo aegis hyperion allow ${sender_ip}"
+    _hyperion_log "INFO" "Aegis administer mode set to '${final_mode}'."
+  else
+    _hyperion_log "WARN" "Invalid choice '${final_mode}', leaving current Aegis administer mode unchanged."
+  fi
 }
