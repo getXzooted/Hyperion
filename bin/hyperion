@@ -60,6 +60,10 @@ case "${COMMAND}" in
     source "${HYPERION_ROOT}/lib/hyperion/engines/provision/provision.sh"
     engine_provision "$@"
   ;;
+  update)
+    source "${HYPERION_ROOT}/lib/hyperion/engines/update/update.sh"
+    engine_update "$@"
+  ;;
   *)
     echo "Usage: hyperion {install|bootstrap|k3s|calico|metallb|ingress|cert_manager|flux|check <cluster_health|netpol_verify>|all|status}"
     exit 1
